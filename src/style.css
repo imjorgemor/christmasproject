@@ -1,0 +1,165 @@
+@import "geist/css/pixel.css";
+@import "geist/css/sans.css";
+
+:root {
+  color-scheme: dark;
+  --pink: #ff5cd6;
+  --blue: #38d9ff;
+  --violet: #9b6bff;
+  --red: #ff6b81;
+  --green: #4dffa6;
+  --text: #f5f3fa;
+  --muted: #aaa5b8;
+  --line: #2b2836;
+  /* The color the lights are showing. Set by app.ts. */
+  --light: #fff;
+  --pixel: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100dvh;
+  min-height: 720px;
+  margin: 0;
+  padding: 24px clamp(16px, 3vw, 40px) 28px;
+  background: #000;
+  color: var(--text);
+  font: 15px/1.45 Geist, system-ui, sans-serif;
+}
+h1, h2, .state, .card b { margin: 0; font-family: var(--pixel); font-weight: 500; line-height: 1.1; }
+p { margin: 0; }
+
+#tree { position: absolute; inset: 0; width: 100%; height: 100%; }
+header, main { position: relative; }
+
+/* ---------- header ---------- */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+h1 { margin-right: auto; font-size: 26px; }
+#link { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+#link::before { content: ""; width: 8px; height: 8px; background: #5d586b; }
+#link[data-state="busy"]::before { background: var(--blue); animation: blink 0.8s steps(2) infinite; }
+#link[data-state="on"] { color: var(--text); }
+#link[data-state="on"]::before { background: var(--green); box-shadow: 0 0 12px var(--green); }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* ---------- buttons ---------- */
+button { border-radius: 0; font: inherit; color: inherit; cursor: pointer; }
+button:not(.card) {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  box-shadow: 0 0 24px rgb(255 255 255 / 0.25);
+  transition: box-shadow 0.2s;
+}
+button:not(.card):hover { box-shadow: 0 0 36px rgb(255 255 255 / 0.5); }
+button.quiet:not(.card) { border-color: #4a4558; background: rgb(0 0 0 / 0.7); color: var(--text); font-weight: 500; box-shadow: none; }
+button.quiet:not(.card):hover { border-color: var(--text); }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---------- layout ---------- */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(20px, 3vw, 48px); }
+/* Reaches up behind the header, so the star has room. */
+#stage { position: relative; min-width: 0; margin-top: -56px; }
+.state { position: absolute; left: 0; top: 56px; font-size: clamp(26px, 2.6vw, 40px); }
+#state { color: var(--muted); }
+.lit #state { color: #fff; text-shadow: 0 0 18px var(--light), 0 0 42px var(--light); }
+/* The camera keeps its 9:16 shape, so it is as wide as the height left over allows. The controls match its height. */
+aside { display: grid; grid-template-columns: 272px auto; gap: 12px; align-self: start; }
+#message { position: absolute; left: 0; top: 116px; width: 240px; padding: 12px 14px; border: 1px solid var(--red); background: #1c0509; color: #ffc2cb; }
+
+/* ---------- camera ---------- */
+#camera {
+  position: relative;
+  width: min(36vw, 640px, (max(100dvh, 720px) - 136px) * 9 / 16);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #07060b;
+  border: 1px solid var(--line);
+}
+#camera[data-state="on"] { border-color: var(--violet); box-shadow: -14px 0 60px -18px var(--pink), 14px 0 60px -18px var(--blue); }
+#view { display: block; width: 100%; height: 100%; }
+.intro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 12px; padding: 28px; }
+.intro svg { width: 62%; margin: auto; overflow: visible; }
+.intro svg :first-child { fill: var(--pink); filter: drop-shadow(0 0 1px var(--pink)); }
+.intro svg :last-child { fill: var(--blue); filter: drop-shadow(0 0 1px var(--blue)); }
+.intro h2 { font-size: clamp(28px, 3vw, 40px); }
+.intro p { max-width: 34ch; color: var(--muted); }
+.intro button { margin-top: 8px; }
+#hint { position: absolute; left: 20px; bottom: 20px; font: 500 22px/1.2 var(--pixel); text-shadow: 0 0 10px #000, 0 0 3px #000; }
+#stop { position: absolute; top: 14px; right: 14px; min-height: 36px; padding: 0 14px; }
+#camera:not([data-state="on"]) :is(#hint, #stop), #camera[data-state="on"] .intro { display: none; }
+
+/* ---------- controls ---------- */
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card {
+  --tint: var(--violet);
+  --hold: 0;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  padding: 8px 12px 12px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #07060b;
+  cursor: pointer;
+}
+#open { --tint: var(--pink); }
+#w { --tint: #fff; }
+#circle, #pinch, #stars, #candy, #bells, #classic { --tint: var(--light); }
+.card:hover { border-color: #5d586b; }
+.card[aria-pressed="true"] { border-color: var(--tint); box-shadow: 0 0 26px -6px var(--tint); }
+.card b { font-size: 22px; }
+.card span { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.card svg { height: 20px; fill: #6c667c; }
+/* The icon moves beside the title. */
+.wide { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; }
+.wide > svg { grid-area: 1 / 2; }
+.card b svg { height: 18px; margin-left: 6px; vertical-align: -2px; }
+.wide span { grid-column: 1 / -1; }
+.card[aria-pressed="true"] svg, .lit :is(#circle, #w, #pinch, #stars, #candy, #bells, #classic) svg { fill: var(--tint); }
+body:not(.lit) :is(#circle, #w, #pinch, #stars, #candy, #bells, #classic) { cursor: default; opacity: 0.55; }
+/* Fills up in blocks while a pose is held. On the brightness card it shows the level instead. */
+.card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--hold) * 100%);
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--tint) 0 8px, transparent 8px 10px);
+}
+#pinch::after { width: calc(var(--level) * 100%); }
+#percent { grid-area: 2 / 2; font: 500 16px/1 var(--pixel); }
+#pinch span { grid-column: 1; }
+/* The whole card is the slider. */
+#brightness { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+#brightness:disabled { cursor: default; }
+#pinch:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---------- narrow windows: the tree above, the camera below ---------- */
+@media (max-width: 1040px) {
+  body { height: auto; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: min(120vw, 70dvh); margin-top: 0; }
+  .state { top: 0; font-size: 28px; }
+  #message { top: auto; bottom: 0; width: 100%; }
+  aside { justify-content: center; }
+  #camera { width: min(100vw - 330px, 420px); }
+}
+@media (max-width: 600px) {
+  aside { grid-template-columns: minmax(0, 1fr); }
+  #camera { width: 100%; order: -1; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }

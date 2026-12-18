@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas tree</title>
+<link rel="stylesheet" href="./src/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<canvas id="tree" aria-hidden="true"></canvas>
+
+<header>
+  <h1>Christmas tree</h1>
+  <span id="link" role="status">Not connected</span>
+  <button id="connect">Connect Bluetooth</button>
+</header>
+
+<main>
+  <div id="stage">
+    <p class="state" role="status">Lights <span id="state">off</span></p>
+    <p id="message" role="alert" hidden></p>
+  </div>
+
+  <aside>
+    <div class="controls" role="group" aria-label="Lights">
+      <button id="open" class="card">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#palm" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>On</b>
+        <span>Hold both hands open</span>
+      </button>
+      <button id="fist" class="card">
+        <svg viewBox="0 0 28 12" aria-hidden="true"><use href="#closed"/><use href="#closed" transform="matrix(-1 0 0 1 28 0)"/></svg>
+        <b>Off</b>
+        <span>Hold both fists closed</span>
+      </button>
+      <button id="circle" class="card">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#one"/><use href="#spiral"/></svg>
+        <b>Color</b>
+        <span>Circle with one finger</span>
+      </button>
+      <button id="w" class="card">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#three"/><use href="#three" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>White</b>
+        <span>Make a W with each hand</span>
+      </button>
+      <label id="pinch" class="card wide">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#ok"/><use href="#ok" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <i id="percent">100%</i>
+        <b>Brightness</b>
+        <span>Pinch and stretch</span>
+        <input id="brightness" type="range" min="1" max="100" value="100" aria-label="Brightness">
+      </label>
+      <button id="stars" class="card wide">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#one" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>Stars <svg viewBox="0 0 11 11" aria-hidden="true"><path fill="#ffe296" d="M5 0h1v11h-1zM0 5h11v1h-11zM4 3h3v5h-3zM3 4h5v3h-5z"/></svg></b>
+        <span>Open hand and 1 finger</span>
+      </button>
+      <button id="candy" class="card wide">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#two" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>Candy cane <svg viewBox="0 0 8 12" aria-hidden="true"><path fill="#ff3048" d="M3 0h2v2h-2zM6 1h2v3h-2zM6 6h2v2h-2zM6 10h2v2h-2zM1 4h2v1h-2z"/><path fill="#fff" d="M5 0h2v1h-2zM5 1h1v1h-1zM1 1h2v3h-2zM6 4h2v2h-2zM6 8h2v2h-2z"/></svg></b>
+        <span>Open hand and 2 fingers</span>
+      </button>
+      <button id="bells" class="card wide">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#three" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>Bells <svg viewBox="0 0 11 12" aria-hidden="true"><path fill="#fff" d="M5 0h1v1h-1zM4 1h3v1h-3zM3 2h5v4h-5zM2 6h7v2h-7z"/><path fill="#ff3048" d="M0 8h11v2h-11z"/><path fill="#8cff3c" d="M4 10h3v2h-3z"/></svg></b>
+        <span>Open hand and 3 fingers</span>
+      </button>
+      <button id="classic" class="card wide">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#ok" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <b>Classic <svg viewBox="0 0 11 12" aria-hidden="true"><path fill="#2f9e5b" d="M5 1h1v1h-1zM4 2h3v2h-3zM3 4h5v2h-5zM2 6h7v2h-7zM1 8h9v2h-9z"/><path fill="#ffa838" d="M5 0h1v1h-1zM4 5h1v1h-1zM7 9h1v1h-1z"/><path fill="#ff3048" d="M6 3h1v1h-1zM3 8h1v1h-1z"/><path fill="#fff" d="M7 6h1v1h-1z"/><path fill="#8a5a34" d="M5 10h1v2h-1z"/></svg></b>
+        <span>Open hand and OK sign</span>
+      </button>
+    </div>
+
+    <section id="camera" data-state="off" aria-label="Hand camera">
+      <canvas id="view"></canvas>
+      <div class="intro">
+        <svg viewBox="0 0 26 12" aria-hidden="true"><use href="#palm"/><use href="#palm" transform="matrix(-1 0 0 1 26 0)"/></svg>
+        <h2>Use your hands</h2>
+        <p>The camera looks for both of your hands. The video stays on this computer.</p>
+        <button id="start">Start camera</button>
+      </div>
+      <p id="hint" role="status"></p>
+      <button id="stop" class="quiet">Stop camera</button>
+    </section>
+  </aside>
+</main>
+
+<svg hidden>
+  <path id="one" d="M6 0h1v7h-1zM1 5h4v2h-4zM1 7h8v3h-8zM2 10h5v2h-5z"/>
+  <path id="spiral" d="M14 1h10v1h-10zM23 2h1v8h-1zM15 10h9v1h-9zM15 4h1v6h-1zM16 4h5v1h-5zM20 5h1v3h-1zM18 7h2v1h-2z"/>
+  <path id="two" d="M4 0h1v7h-1zM7 0h1v7h-1zM1 5h2v2h-2zM1 7h8v3h-8zM2 10h5v2h-5z"/>
+  <path id="three" d="M3 0h1v7h-1zM5 0h1v7h-1zM7 0h1v7h-1zM1 5h1v2h-1zM1 7h8v3h-8zM2 10h5v2h-5z"/>
+  <path id="ok" d="M1 1h1v6h-1zM3 0h1v7h-1zM5 1h1v6h-1zM7 3h3v1h-3zM10 4h1v3h-1zM8 7h2v1h-2zM1 7h7v3h-7zM2 10h5v2h-5z"/>
+  <path id="palm" d="M3 0h1v7h-1zM5 0h1v7h-1zM1 1h1v6h-1zM7 2h1v5h-1zM1 7h7v3h-7zM8 7h1v2h-1zM9 5h1v3h-1zM2 10h5v2h-5z"/>
+  <path id="closed" d="M0 1h2v4h-2zM3 0h2v5h-2zM6 0h2v5h-2zM9 1h2v4h-2zM0 5h3v4h-3zM4 6h8v2h-8zM1 9h9v3h-9z"/>
+</svg>
+
+<script type="module" src="./src/app.ts"></script>
+</body>
+</html>
