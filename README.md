@@ -30,7 +30,7 @@ Hand tracking is MediaPipe Hands, loaded from a CDN, so it needs an internet con
 
 ## Effects
 
-Stars, Candy cane, Bells and Classic run until you pick a color or choose the same effect again. On the real tree they are Govee's own "Stars B", "Candy Cane B", "Christmas Bell B" and "Classic Christmas", which the lights run by themselves on all 250 LEDs. The ASCII tree draws its own version of each.
+Stars, Candy cane, Bells and Classic run until you pick a color or choose the same effect again. On the real tree they are Govee's own "Star", "Candy Cane B", "Christmas Bell B" and "Classic Christmas", which the lights run by themselves on all 250 LEDs. The ASCII tree draws its own version of each.
 
 Both live in `src/effects.ts`. If Candy cane or Bells moves the wrong way on your tree, change its `DIRECTION` there. The lights work out left, right, up and down from the tree shape set up in the Govee app.
 

@@ -24,7 +24,7 @@ const modulo = (n: number, by: number) => ((n % by) + by) % by;
 
 // ---------- stars ----------
 const DARK: RGB = [0, 0, 0];
-/** The four colors of "Stars B", as the LEDs look rather than as they are sent. */
+/** From white to amber. Govee doesn't publish the colors of its "Star" effect. */
 const STARLIGHT: RGB[] = [
   [255, 255, 255],
   [255, 226, 200],
@@ -66,7 +66,7 @@ export const effects: Record<EffectId, Effect> = {
     comets: [STARLIGHT[2]!, STARLIGHT[0]!],
     starry: true,
     bulb: (_height, _angle, seed, t) => STAR_FADES[Math.floor(seed * 4)]![Math.round(twinkle(seed, t) * STEPS)]!,
-    scene: { code: 20377, type: 5, data: "SRgADAECABIADUYAdwEE/8fQ/3UA/5IA////" },
+    scene: { code: 79, type: 0 },
   },
   candy: {
     comets: [SCREEN.red, SCREEN.white],

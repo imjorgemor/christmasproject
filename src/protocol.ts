@@ -30,15 +30,15 @@ export const color = ([r, g, b]: RGB, mask = ALL_SEGMENTS) =>
   frame(0x33, 0x05, 0x15, 0x01, Math.round(r), Math.round(g), Math.round(b), 0, 0, 0, 0, 0, mask & 0xff, mask >> 8);
 
 // ---------- built-in effects ----------
-// Names, codes and data come from Govee's catalog for the H6870: "Stars B", "Candy Cane B",
+// Names, codes and data come from Govee's catalog for the H6870: "Star", "Candy Cane B",
 // "Christmas Bell B" and "Classic Christmas".
 
 export type Scene = {
   code: number;
-  /** The catalog's "sceneType". */
-  type: 2 | 5;
+  /** The catalog's "sceneType". Type 0 is stored in the lights, so it has no data to load. */
+  type: 0 | 2 | 5;
   /** Base64, as the catalog lists it. */
-  data: string;
+  data?: string;
   /** Only type 5 has one. */
   direction?: number;
 };
@@ -46,7 +46,9 @@ export type Scene = {
 const DIRECTION = 5;
 
 /** The packets that load a scene into the lights, then the one that starts it. */
-export function scene({ code, type, data, direction }: Scene): { load: Bytes[]; start: Bytes } {
+export function scene({ code, type, data = "", direction }: Scene): { load: Bytes[]; start: Bytes } {
+  const start = frame(0x33, 0x05, 0x04, code & 0xff, code >> 8);
+  if (type === 0) return { load: [], start };
   const bytes = Array.from(atob(data), (char) => char.charCodeAt(0));
   if (direction !== undefined) bytes[DIRECTION] = direction;
   // Type 2 goes out whole, after a 02. In type 5 the first byte only marks the format, and the lights want 58 instead.
@@ -60,6 +62,6 @@ export function scene({ code, type, data, direction }: Scene): { load: Bytes[]; 
       frame(0xa3, 0, 1, rest.length + 1, ...first),
       ...rest.map((part, i) => frame(0xa3, i === rest.length - 1 ? 0xff : i + 1, ...part)),
     ],
-    start: frame(0x33, 0x05, 0x04, code & 0xff, code >> 8),
+    start,
   };
 }
